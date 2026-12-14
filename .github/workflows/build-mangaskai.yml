@@ -1,0 +1,43 @@
+
+name: Build MangaKai APK
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download MangaKai source
+        uses: actions/checkout@v4
+        with:
+          repository: drunken-john-doe/extensions-source
+          ref: mangaskai
+          path: source
+
+      - name: Install Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Compile APK
+        working-directory: source
+        run: |
+          chmod +x gradlew
+          ./gradlew :src:fr:mangasoriginesfr:assembleDebug --no-daemon
+
+      - name: Save APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: MangaKai-APK
+          path: source/src/fr/mangasoriginesfr/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 7
